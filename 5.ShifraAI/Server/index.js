@@ -1,48 +1,71 @@
-import express from "express"
-import dotenv from "dotenv"
-import connectDB from "./Configs/ConnectDB.js"
-import authRouter from "./Routes/auth.route.js"
-import cookieParser from "cookie-parser"
-dotenv.config()
-import cors from "cors"
-import userRouter from "./Routes/user.route.js"
-import assistantRouter from "./Routes/assistant.route.js"
-import billingRouter from "./Routes/billing.route.js"
 
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import cookieParser from "cookie-parser";
 
-const app = express()
-const privateCors =
-  cors({
+import connectDB from "./Configs/ConnectDB.js";
+import authRouter from "./Routes/auth.route.js";
+import userRouter from "./Routes/user.route.js";
+import assistantRouter from "./Routes/assistant.route.js";
+import billingRouter from "./Routes/billing.route.js";
 
-    origin: [
-      "http://localhost:5173"
-    ],
+dotenv.config();
 
+const app = express();
+
+const PORT = process.env.PORT || 8000;
+
+// Allowed frontend origins
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.CLIENT_URL
+].filter(Boolean);
+
+// CORS configuration
+app.use(cors({
+    origin: (origin, callback) => {
+        // Allow requests without origin (e.g. server-to-server)
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true
+}));
 
-  });
+app.use(express.json());
+app.use(cookieParser());
 
-  const publicCors =
-  cors({
-    origin: "*",
-  });
+// Health check
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "ShifraAI Server is running"
+    });
+});
 
-app.use(express.json())
-app.use(cookieParser())
+// API routes
+app.use("/api/auth", authRouter);
+app.use("/api/user", userRouter);
+app.use("/api/billing", billingRouter);
 
+// Public assistant routes
+app.use("/api/assistant", cors(), assistantRouter);
 
+// Start server
+const startServer = async () => {
+    try {
+        await connectDB();
 
-app.get("/" , (req,res)=>{
-    res.json("Hello from Server")
-})
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log(`Server Started on Port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server startup failed:", error);
+        process.exit(1);
+    }
+};
 
-app.use("/api/auth",privateCors , authRouter)
-app.use("/api/user",privateCors , userRouter)
-app.use("/api/billing",privateCors , billingRouter)
-
-app.use("/api/assistant",publicCors , assistantRouter)
-const PORT = process.env.PORT
-app.listen(PORT , ()=>{
-    console.log(`Server Started on Port ${PORT}`)
-    connectDB()
-})
+startServer();
