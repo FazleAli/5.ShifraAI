@@ -216,8 +216,7 @@
 
         const speech = new SpeechSynthesisUtterance(text)
 
-        speech.lang =
-            "hi-IN";
+        speech.lang = /[\u0900-\u097f]/u.test(text) ? "hi-IN" : "en-IN";
 
         speech.rate = 1;
 
@@ -250,7 +249,7 @@
         const recognition = new SpeechRecognition();
 
         recognition.lang =
-      "en-US";
+      "hi-IN";
 
     recognition.continuous =
       false;
@@ -297,7 +296,8 @@
                     } ,
                     body:JSON.stringify({
                         message:text,
-                        userId
+                        userId,
+                        currentPath:window.location.pathname
                     })
                 })
 
@@ -310,16 +310,21 @@
                         speak(data.response)
 
                         setTimeout(()=>{
-                            window.location.href = data.path
+                            const destination = new URL(data.path, window.location.origin)
+                            if (destination.origin !== window.location.origin) {
+                                speak("I can only navigate to pages on this website.")
+                                return
+                            }
+                            window.location.assign(destination.href)
 
                         },1500)
 
                     }else{
-                        speak(data.aiResponse)
+                        speak(data.aiResponse || data.response || "I couldn't generate a response.")
                     }
 
                 }else{
-                    speak("Response Error please Check your plan")
+                    speak(data.message || data.response || "Sorry, I couldn't answer right now.")
 
                 }
 
