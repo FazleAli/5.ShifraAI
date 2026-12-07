@@ -6,6 +6,8 @@
     const script = document.currentScript;
 
     const userId = script?.dataset?.userId
+    const scriptOrigin = new URL(script.src).origin
+    const serverUrl = script?.dataset?.serverUrl || scriptOrigin
 
     const theme = "dark"
 
@@ -18,7 +20,7 @@
 
     link.rel = "stylesheet"
 
-    link.href = "http://localhost:5173/assistant.css"
+    link.href = `${scriptOrigin}/assistant.css`
 
     document.head.appendChild(link)
 
@@ -83,7 +85,7 @@
             <button class="shifra-mic">
 
                <img 
-               src="http://localhost:5173/mic.svg"
+               src="${scriptOrigin}/mic.svg"
                alt="mic"
                class="shifra-mic-icon"/>
             </button>
@@ -102,7 +104,7 @@
 
     button.innerHTML = `
     <img 
-    src="http://localhost:5173/logo.png"
+    src="${scriptOrigin}/logo.png"
     alt="logo"
     />`;
     document.body.appendChild(button)
@@ -124,7 +126,7 @@
 
     const loadAssistant = async () => {
         try {
-            const res = await fetch(`http://localhost:8000/api/assistant/config/${userId}`)
+            const res = await fetch(`${serverUrl}/api/assistant/config/${userId}`)
 
             const data = await res.json()
 
@@ -284,7 +286,7 @@
                 status.innerText = "Thinking...";
                 
 
-                const res = await fetch("http://localhost:8000/api/assistant/ask" , {
+                const res = await fetch(`${serverUrl}/api/assistant/ask` , {
                     method:"POST",
                     headers:{
                         "Content-Type":
