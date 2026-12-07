@@ -31,6 +31,22 @@ function App() {
 
   }, [])
 
+  useEffect(() => {
+    if (!user?._id) return
+
+    const script = document.createElement('script')
+    script.src = `${CLIENT_URL}/assistant.js`
+    script.dataset.userId = user._id
+    script.dataset.serverUrl = ServerUrl
+    script.dataset.appWidget = "true"
+    document.body.appendChild(script)
+
+    return () => {
+      script.remove()
+      document.querySelectorAll('[data-shifra-app-widget="true"]').forEach((element) => element.remove())
+    }
+  }, [user?._id])
+
 
   return (
     <>

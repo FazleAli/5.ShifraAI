@@ -8,6 +8,7 @@
     const userId = script?.dataset?.userId
     const scriptOrigin = new URL(script.src).origin
     const serverUrl = script?.dataset?.serverUrl || scriptOrigin
+    const isAppWidget = script?.dataset?.appWidget === "true"
 
     const theme = "dark"
 
@@ -19,8 +20,8 @@
     const link = document.createElement("link")
 
     link.rel = "stylesheet"
-
     link.href = `${scriptOrigin}/assistant.css`
+    if (isAppWidget) link.dataset.shifraAppWidget = "true"
 
     document.head.appendChild(link)
 
@@ -30,6 +31,7 @@
     const popup = document.createElement("div")
 
     popup.className = `shifra-popup theme-${theme}`
+    if (isAppWidget) popup.dataset.shifraAppWidget = "true"
 
     popup.innerHTML = `
     <div class="shifra-overlay"></div>
@@ -101,6 +103,7 @@
     const button = document.createElement("button")
 
     button.className = `shifra-btn theme-${theme}`
+    if (isAppWidget) button.dataset.shifraAppWidget = "true"
 
     button.innerHTML = `
     <img 
