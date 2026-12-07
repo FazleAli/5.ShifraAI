@@ -104,16 +104,11 @@ export const askAssistant = async (req, res) => {
 
             if (wantsNavigation) {
                 const pages = Array.isArray(user.pages) ? user.pages : []
-                const hindiRequest =
-                    /[\u0900-\u097f]/u.test(message) ||
-                    /\b(?:mujhe|le chalo|le jao|dikhao|kholo)\b/u.test(cleanMessage)
 
                 if (!pages.length) {
                     return res.json({
                         success: true,
-                        response: hindiRequest
-                            ? "अभी कोई destination page set नहीं है। Builder के Navigation Pages में page name, path और keywords जोड़ें।"
-                            : "No destination pages are configured yet. Add page names, paths, and keywords in the Builder.",
+                        response: "No destination pages are configured yet. Add page names, paths, and keywords in the Builder.",
                     })
                 }
 
@@ -166,9 +161,7 @@ export const askAssistant = async (req, res) => {
 
                     return res.json({
                         success: true,
-                        response: hindiRequest
-                            ? `यह page set नहीं मिला। Available pages: ${availablePages || "Builder में pages जोड़ें"}.`
-                            : `I couldn't find that page. Available pages: ${availablePages || "add pages in the Builder"}.`,
+                        response: `I couldn't find that page. Available pages: ${availablePages || "add pages in the Builder"}.`,
                     })
                 }
 
@@ -178,9 +171,7 @@ export const askAssistant = async (req, res) => {
                 if (normalizePath(req.body.currentPath) === destinationPath) {
                     return res.json({
                         success: true,
-                        response: hindiRequest
-                            ? `${matchedPage.name} page अभी खुला है।`
-                            : `${matchedPage.name} is already open.`,
+                        response: `${matchedPage.name} is already open.`,
                     })
                 }
 
@@ -188,9 +179,7 @@ export const askAssistant = async (req, res) => {
                     success: true,
                     action: "navigate",
                     path: matchedPage.path,
-                    response: hindiRequest
-                        ? `${matchedPage.name} page खोल रहा हूँ।`
-                        : `Opening ${matchedPage.name}.`,
+                    response: `Opening ${matchedPage.name}.`,
                 })
             }
         }
@@ -209,8 +198,8 @@ Configured website pages: ${configuredPages || "No pages configured."}
 Conversation tone: ${user.tone || "friendly"}
 
 Response guidelines:
-- Reply in the same language as the user. Understand Hindi, Hinglish, and English.
-- When replying in Hindi, use natural Hindi with familiar English terms where helpful.
+- Always reply in clear, natural English, even when the user speaks Hindi or Hinglish.
+- Understand Hindi, Hinglish, and English voice requests, but keep spoken responses in English.
 - Sound warm, natural, and conversational, like a helpful person speaking.
 - Answer the actual question clearly. Usually use 2-4 short sentences; give more detail when asked.
 - For general questions, use reliable general knowledge. For business-specific facts, rely only on the verified information above.
