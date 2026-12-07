@@ -49,6 +49,11 @@ const userSchema = new mongoose.Schema({
       ],
       default:"friendly"
     },
+    voiceInputLanguage:{
+        type:String,
+        enum:["en-IN","hi-IN"],
+        default:"en-IN"
+    },
     theme:{
         type:String,
         enum:[

@@ -216,7 +216,7 @@
 
         const speech = new SpeechSynthesisUtterance(text)
 
-        speech.lang = /[\u0900-\u097f]/u.test(text) ? "hi-IN" : "en-IN";
+        speech.lang = "en-IN";
 
         speech.rate = 1;
 
@@ -248,8 +248,7 @@
 
         const recognition = new SpeechRecognition();
 
-        recognition.lang =
-      "hi-IN";
+        recognition.lang = assistantConfig?.voiceInputLanguage || "en-IN";
 
     recognition.continuous =
       false;
@@ -259,6 +258,7 @@
 
 
       mic.onclick=()=>{
+        recognition.lang = assistantConfig?.voiceInputLanguage || "en-IN";
         wave.style.opacity =
         "1";
 

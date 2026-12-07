@@ -17,6 +17,11 @@ const TONES = [
   "sales",
 ];
 
+const VOICE_INPUT_LANGUAGES = [
+  { value: "en-IN", label: "English (India)" },
+  { value: "hi-IN", label: "Hindi" },
+];
+
 function Builder({user , setUser}) {
 
   const [editAssistant , setEditAssistant] = useState(!user?.isSetupComplete)
@@ -31,6 +36,7 @@ function Builder({user , setUser}) {
 
   const [theme,setTheme] = useState(user?.theme || "dark")
   const [tone,setTone] = useState(user?.tone || "friendly")
+  const [voiceInputLanguage, setVoiceInputLanguage] = useState(user?.voiceInputLanguage || "en-IN")
 
   const [geminiApiKey , setGeminiApiKey] = useState(user?.geminiApiKey || "")
 
@@ -79,6 +85,7 @@ function Builder({user , setUser}) {
         businessType,
         businessDescription,
         tone,
+        voiceInputLanguage,
         theme,
         geminiApiKey,
         pages,
@@ -304,6 +311,22 @@ function Builder({user , setUser}) {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className='mt-6'>
+              <label className='text-sm text-gray-600 mb-3 block'>Voice Input Language</label>
+              <div className='grid grid-cols-2 gap-3'>
+                {VOICE_INPUT_LANGUAGES.map(({value, label})=>(
+                  <button key={value}
+                  onClick={()=>setVoiceInputLanguage(value)}
+                  className={`py-3 rounded-2xl border-2 ${voiceInputLanguage === value
+                        ? "border-purple-500 bg-purple-50 text-purple-700"
+                        : "border-gray-200"
+                        }`}>{label}
+                  </button>
+                ))}
+              </div>
+              <p className='text-xs text-gray-400 mt-2'>Choose the language you speak to the assistant.</p>
             </div>
 
           </div>

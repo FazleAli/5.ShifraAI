@@ -23,6 +23,7 @@ export const saveAssistant = async (req,res) => {
         businessType,
         businessDescription,
         tone,
+        voiceInputLanguage,
         theme,
         geminiApiKey,
         pages,
@@ -37,6 +38,7 @@ export const saveAssistant = async (req,res) => {
         user.businessType = businessType;
         user.businessDescription = businessDescription;
         user.tone = tone;
+        user.voiceInputLanguage = voiceInputLanguage === "hi-IN" ? "hi-IN" : "en-IN";
         user.theme = theme;
 
         if(geminiApiKey){
